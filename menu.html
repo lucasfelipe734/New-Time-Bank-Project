@@ -115,47 +115,34 @@
                 <!-- Botão transparente para o link -->
                 <button
                     style="position: absolute; top: 600px; left: 0; width: 100%; height: 40px; background: transparent; border: none;"
-                    onclick="window.location.href='/Index.html'"></button>
+                    onclick="sair()"></button>
 
         </div>
 
         <!-- #endregion -->
 
         <script>
+        window.sair = async () => {
+            await fetch('/sair', { method: 'POST' });
+            window.location.replace('/login.html');
+        };
 
-        const nomeDoClienteArmazenado = localStorage.getItem('nomeDoCliente');
-        const saldoDoClienteArmazenado = localStorage.getItem('saldoDoCliente');
-
-
-            //container para ficar travado igual a foto
-            document.addEventListener('login-container', function (e) {
-                e.preventDefault();
-            });
-
-            // Cria uma variável JavaScript com um valor em número
-            const numero = saldoDoClienteArmazenado;
-
-            function mostrar(numero) {
-                return `${numero}`;
+        (async () => {
+            try {
+                const response = await fetch('/sessao');
+                if (!response.ok) {
+                    window.location.replace('/login.html');
+                    return;
+                }
+                const customer = await response.json();
+                const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+                document.getElementById('numero').textContent = money.format(Number(customer.saldo));
+                document.getElementById('nomeUsuario').textContent = customer.nome;
+                document.getElementById('tipoConta').textContent = customer.tipoConta === '2' ? 'Poupanca' : 'Corrente';
+            } catch {
+                window.location.replace('/login.html');
             }
-            document.getElementById("numero").innerHTML = mostrar(numero);
-
-            // Obtém o valor do campo de texto `name` e `lastname`
-            const name = nomeDoClienteArmazenado;
-            const lastname = "";
-
-            // Atualiza o conteúdo da `<H4>` //funcionando
-            document.getElementById("nomeUsuario").textContent = `${name} ${lastname.toString()}`;
-
-            // Cria uma variável JavaScript com um valor
-            const tipoConta = "Corrente";
-
-            function mostrar(tipoConta) {
-                return `${tipoConta}`;
-            }
-
-            document.getElementById("tipoConta").innerHTML = mostrar(tipoConta);
-
+        })();
         </script>
 
 
